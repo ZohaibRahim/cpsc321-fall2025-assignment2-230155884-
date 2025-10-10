@@ -33,7 +33,7 @@ int singleT_rowCheck(int sudoku[9][9], int sudoku_input_number) {
             clock_gettime(CLOCK_MONOTONIC, &end);
             double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
             printf("Input %d: Invalid (Row)\n", sudoku_input_number);
-            printf("Single Thread: INVALID in %.2f ms\n", time_taken);
+            printf("Single Thread: INVALID in %.5f ms\n", time_taken); // rounded to 5 decimal places to show that clock works as the time is very small
             return 1; // Invalid Sudoku
         }
     }
@@ -68,7 +68,7 @@ int singleT_colCheck(int sudoku[9][9], int sudoku_input_number) {
             clock_gettime(CLOCK_MONOTONIC, &end);
             double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
             printf("Input %d: Invalid (Column)\n", sudoku_input_number);
-            printf("Single Thread: INVALID in %.2f ms\n", time_taken);
+            printf("Single Thread: INVALID in %.5f ms\n", time_taken); // rounded to 5 decimal places to show that clock works as the time is very small
             return 1; // Invalid Sudoku
         }
     }
@@ -107,7 +107,7 @@ int singleT_gridCheck(int sudoku[9][9], int sudoku_input_number) {
                 clock_gettime(CLOCK_MONOTONIC, &end);
                 double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
                 printf("Input %d: Invalid (Subgrid)\n", sudoku_input_number);
-                printf("Single Thread: INVALID in %f ms\n", time_taken);
+                printf("Single Thread: INVALID in %.5f ms\n", time_taken); // rounded to 5 decimal places to show that clock works as the time is very small
                 return 1; // Invalid Sudoku
             }
         }
@@ -193,51 +193,24 @@ void run_multi(int sudoku[9][9]){
     for(int i=0;i<27;i++) 
         pthread_join(threads[i], NULL);
     
-    int valid=1, kind=-1, id=-1;
-    for(int i=0;i<27;i++) 
-        if(!results[i]) 
-            valid=0;
-
-        if(!valid){
-            for(int i=0; i<9; i++)   
-                if(!results[i])
-                {
-                    kind=0; 
-                    id=i; 
-                    break;
-                }
-
-            for(int i=9; i<18; i++)  
-                if(!results[i])      
-                    {
-                        kind=1; 
-                        id=i-9; 
-                        break;
-                    }
-
-            for(int i=18; i<27; i++) 
-                if(!results[i])      
-                {
-                    kind=2; 
-                    id=i-18; 
-                    break;
-                }
-    }
+    int valid = 1;
+    for (int i = 0; i < 27; i++)
+        if (!results[i])
+            valid = 0;
     
     // stop timer
     clock_gettime(CLOCK_MONOTONIC,&end);
     double ms = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
 
     if(valid) 
-        printf("Multi thread: VALID in %.2f ms\n", ms);
+        printf("Multi thread: VALID in %.2f ms\n\n", ms);
     else {
-        const char* name = kind==0?"Row": kind==1?"Column":"Subgrid";
-        printf("Multi thread: INVALID (%s %d) in %.2f ms\n", name, id, ms);
+        printf("Multi thread: INVALID in %.2f ms\n\n", ms);
     }
 }
 
 int main(int argc, char *argv[]){
-    //SUDOKU INPUT 1: VALID
+    //SUDOKU INPUT 1: VALID - ROW, COLUMN, SUBGRID TESTING
     int sudoku1[9][9] = {
       {6,2,4,5,3,9,1,8,7},{5,1,9,7,2,8,6,3,4},{8,3,7,6,1,4,2,9,5},
       {1,4,3,8,6,5,7,2,9},{9,5,8,2,4,7,3,6,1},{7,6,2,3,9,1,4,5,8},
@@ -250,12 +223,12 @@ int main(int argc, char *argv[]){
         clock_gettime(CLOCK_MONOTONIC,&end);
         double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
         printf("Input 1: Valid\n");
-        printf("Single Thread: VALID in %.2f ms\n", time_taken);
+        printf("Single Thread: VALID in %.2f ms\n", time_taken); 
     }
     //multi thread testing
     run_multi(sudoku1);
 
-    //SUDOKU INPUT 2: INVALID (Row)
+    //SUDOKU INPUT 2: ROW TESTING
     int sudoku2[9][9] = {
       {6,2,9,5,3,9,1,8,7},{5,1,9,7,2,8,6,3,4},{8,3,7,6,1,4,2,9,5},
       {1,4,3,8,6,5,7,2,9},{9,5,8,2,4,7,3,6,1},{7,6,2,3,9,1,4,5,8},
@@ -263,16 +236,16 @@ int main(int argc, char *argv[]){
     };
     //single thread testing
     clock_gettime(CLOCK_MONOTONIC,&start);
-    if (singleT_rowCheck(sudoku2, 2) == 0 && singleT_colCheck(sudoku2, 2) == 0 && singleT_gridCheck(sudoku2, 2) == 0) {
+    if (singleT_rowCheck(sudoku2, 2) == 0) {
         clock_gettime(CLOCK_MONOTONIC,&end);
         double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
         printf("Input 2: Valid\n");
-        printf("Single Thread: VALID in %.2f ms\n", time_taken);
+        printf("Single Thread: VALID in %.5f ms\n", time_taken); //not rounded to 5 decimal places to show that clock works as the time is very small
     }
     //multi thread testing
     run_multi(sudoku2);
 
-    //SUDOKU INPUT 3: INVALID (Column)
+    //SUDOKU INPUT 3: COLUMN TESTING
     int sudoku3[9][9] = {
       {6,2,4,5,3,9,1,8,7},{5,1,9,7,2,8,6,3,4},{8,3,7,6,1,4,2,9,5},
       {1,4,3,8,6,5,7,2,9},{9,5,8,2,4,7,3,6,1},{7,6,2,3,9,1,4,5,8},
@@ -280,16 +253,16 @@ int main(int argc, char *argv[]){
     };
     //single thread testing
     clock_gettime(CLOCK_MONOTONIC,&start);
-    if (singleT_rowCheck(sudoku3, 3) == 0 && singleT_colCheck(sudoku3, 3) == 0 && singleT_gridCheck(sudoku3, 3) == 0) {
+    if (singleT_colCheck(sudoku3, 3) == 0 ) {
         clock_gettime(CLOCK_MONOTONIC,&end);
         double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
         printf("Input 3: Valid\n");
-        printf("Single Thread: VALID in %.2f ms\n", time_taken);
+        printf("Single Thread: VALID in %f ms\n", time_taken); //not rounded to 2 decimal places to show that clock works as the time is very small
     }
     //multi thread testing
     run_multi(sudoku3);
 
-    //SUDOKU INPUT 4: INVALID (Subgrid)
+    //SUDOKU INPUT 4: SUBGRID TESTING
     int sudoku4[9][9] = {
       {6,2,4,5,3,9,1,8,7},{5,1,9,7,2,8,6,3,4},{8,3,9,6,1,4,2,7,5},
       {1,4,3,8,6,5,7,2,9},{9,5,8,2,4,7,3,6,1},{7,6,2,3,9,1,4,5,8},
@@ -297,14 +270,32 @@ int main(int argc, char *argv[]){
     };
     //single thread testing
     clock_gettime(CLOCK_MONOTONIC,&start);
-    if (singleT_rowCheck(sudoku4, 4) == 0 && singleT_colCheck(sudoku4, 4) == 0 && singleT_gridCheck(sudoku4, 4) == 0) {
+    if (singleT_gridCheck(sudoku4, 4) == 0) {
         clock_gettime(CLOCK_MONOTONIC,&end);
         double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
         printf("Input 4: Valid\n");
-        printf("Single Thread: VALID in %.2f ms\n", time_taken);
+        printf("Single Thread: VALID in %.5f ms\n", time_taken); //not rounded to 5 decimal places to show that clock works as the time is very small
     }
     //multi thread testing
     run_multi(sudoku4);
 
     return 0;
 }
+
+/*
+Input 1: Valid
+Single Thread: VALID in 0.01 ms
+Multi thread: VALID in 2.82 ms
+
+Input 2: Invalid (Row)
+Single Thread: INVALID in 0.00080 ms
+Multi thread: INVALID in 3.38 ms
+
+Input 3: Invalid (Column)
+Single Thread: INVALID in 0.00081 ms
+Multi thread: INVALID in 5.30 ms
+
+Input 4: Invalid (Subgrid)
+Single Thread: INVALID in 0.00133 ms
+Multi thread: INVALID in 6.89 ms
+*/
