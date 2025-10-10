@@ -240,7 +240,7 @@ int main(int argc, char *argv[]){
         clock_gettime(CLOCK_MONOTONIC,&end);
         double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
         printf("Input 2: Valid\n");
-        printf("Single Thread: VALID in %.5f ms\n", time_taken); //not rounded to 5 decimal places to show that clock works as the time is very small
+        printf("Single Thread: VALID in %.5f ms\n", time_taken); //rounded to 5 decimal places to show that clock works as the time is very small
     }
     //multi thread testing
     run_multi(sudoku2);
@@ -257,7 +257,7 @@ int main(int argc, char *argv[]){
         clock_gettime(CLOCK_MONOTONIC,&end);
         double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
         printf("Input 3: Valid\n");
-        printf("Single Thread: VALID in %f ms\n", time_taken); //not rounded to 2 decimal places to show that clock works as the time is very small
+        printf("Single Thread: VALID in %.5f ms\n", time_taken); //rounded to 5 decimal places to show that clock works as the time is very small
     }
     //multi thread testing
     run_multi(sudoku3);
@@ -274,7 +274,7 @@ int main(int argc, char *argv[]){
         clock_gettime(CLOCK_MONOTONIC,&end);
         double time_taken = (end.tv_sec - start.tv_sec)*1000.0 + (end.tv_nsec - start.tv_nsec)/1e6;
         printf("Input 4: Valid\n");
-        printf("Single Thread: VALID in %.5f ms\n", time_taken); //not rounded to 5 decimal places to show that clock works as the time is very small
+        printf("Single Thread: VALID in %.5f ms\n", time_taken); //rounded to 5 decimal places to show that clock works as the time is very small
     }
     //multi thread testing
     run_multi(sudoku4);
@@ -285,17 +285,17 @@ int main(int argc, char *argv[]){
 /*
 Input 1: Valid
 Single Thread: VALID in 0.01 ms
-Multi thread: VALID in 2.82 ms
+Multi thread: VALID in 1.09 ms
 
 Input 2: Invalid (Row)
-Single Thread: INVALID in 0.00080 ms
-Multi thread: INVALID in 3.38 ms
+Single Thread: INVALID in 0.00026 ms
+Multi thread: INVALID in 0.86 ms
 
 Input 3: Invalid (Column)
-Single Thread: INVALID in 0.00081 ms
-Multi thread: INVALID in 5.30 ms
+Single Thread: INVALID in 0.00026 ms
+Multi thread: INVALID in 1.05 ms
 
 Input 4: Invalid (Subgrid)
-Single Thread: INVALID in 0.00133 ms
-Multi thread: INVALID in 6.89 ms
+Single Thread: INVALID in 0.00031 ms
+Multi thread: INVALID in 2.44 ms
 */
